@@ -18,9 +18,11 @@ permalink: /privacy/
 
 ## 统计与广告
 
-旧 Universal Analytics 配置已停用。目前未新增 GA4 或站长广告平台代码。这不代表页面没有第三方请求，也不涵盖第三方评论服务自身的行为。
+旧 Universal Analytics 配置已停用，目前未新增 GA4。
 
-未来接入统计或广告时，会补充相应说明，并根据实际服务和适用要求配置必要的用户选择机制。
+本站已加入 Google AdSense 代码，用于站点验证及后续广告服务。加载页面时，浏览器可能向 Google 广告服务发送请求；是否展示广告取决于平台审核和账户设置。
+
+Google 及其合作伙伴可能使用 Cookie 或其他标识来投放广告、衡量效果及防范滥用。详见 [Google 如何使用来自使用其服务的网站或应用的信息](https://policies.google.com/technologies/partner-sites)和 [Google 广告技术说明](https://policies.google.com/technologies/ads)。你可以通过 [Google 我的广告中心](https://myadcenter.google.com/)管理 Google 广告个性化偏好，也可以在浏览器中管理 Cookie；这些设置的作用范围由相应服务决定。
 
 ## 联系
 
