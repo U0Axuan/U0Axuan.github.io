@@ -1,0 +1,58 @@
+name: Jekyll build and Pages deployment
+
+on:
+  push:
+    branches: [master, upgrade/jekyll-latest]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Ruby and install gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --trace
+        env:
+          JEKYLL_ENV: production
+      - name: Check generated site
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html about/index.html 404.html style.css feed.xml sitemap.xml Hello-World/index.html 1st-post/index.html; do
+            test -s "_site/$file"
+          done
+          grep -q '第一篇测试日志' _site/1st-post/index.html
+          grep -q 'masthead' _site/style.css
+          test ! -e _site/Gemfile
+          test ! -e _site/vendor
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

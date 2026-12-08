@@ -1,3 +1,31 @@
+# Axuan 的博客：Jekyll 4.4.1
+
+使用 Ruby 3.3 和 Jekyll 4.4.1 构建，保留现有 Jekyll Now 布局、样式及文章链接。
+
+## 本地开发
+
+安装 Ruby 3.3 和 Bundler，然后运行：
+
+```sh
+bundle install
+bundle exec jekyll serve
+```
+
+访问 http://127.0.0.1:4000/ 。生产构建使用 `JEKYLL_ENV=production bundle exec jekyll build --trace`。
+
+## GitHub Pages 发布
+
+GitHub Pages 内置的 Jekyll 构建环境不支持本项目指定的 Jekyll 4.4.1，需要使用本仓库的 GitHub Actions 工作流：
+
+1. 首次迁移时，在 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
+2. Pull Request 和升级分支运行构建检查，验证首页、文章、关于页面、404、CSS、RSS 和站点地图。
+3. 合并到 `master` 后自动构建并发布；也可在 Actions 页面选择 `master` 手动运行。
+4. 新文章继续放在 `_posts/YYYY-MM-DD-title.md` 中，使用现有的 YAML front matter。
+
+下方保留原主题说明作为参考；其中关于 GitHub Pages 内置构建的旧流程已由上述 Actions 流程替代。
+
+---
+
 > March, 2016: If you're on an old version of Jekyll Now and run into a) build warnings or b) syntax highlighting issues caused by [Jekyll 3 and GitHub Pages updates](https://github.com/blog/2100-github-pages-now-faster-and-simpler-with-jekyll-3-0), just :sparkles:[update your _config.yml](https://github.com/barryclark/jekyll-now/pull/445/files):sparkles: and you'll be set!
 
 # Jekyll Now
@@ -50,9 +78,9 @@ Edit `/_posts/2014-3-3-Hello-World.md` to publish your first blog post. This [Ma
 
 ## Local Development
 
-1. Install Jekyll and plug-ins in one fell swoop. `gem install github-pages` This mirrors the plug-ins used by GitHub Pages on your local machine including Jekyll, Sass, etc.
+1. Install Ruby 3.3 and Bundler, then run `bundle install` using the Gemfile in this repository.
 2. Clone down your fork `git clone https://github.com/yourusername/yourusername.github.io.git`
-3. Serve the site and watch for markup/sass changes `jekyll serve`
+3. Serve the site and watch for markup/sass changes `bundle exec jekyll serve`
 4. View your website at http://127.0.0.1:4000/
 5. Commit any changes and push everything to the master branch of your GitHub user repository. GitHub Pages will then rebuild and serve your website.
 
