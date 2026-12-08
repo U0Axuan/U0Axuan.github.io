@@ -1,15 +1,21 @@
 ---
 layout: page
-title: About
+title: 关于
 permalink: /about/
 ---
 
-Some information about you!
+这里是 Axuan 的个人博客，记录技术实践、博客维护，以及解决问题时的思考。
 
-### More Information
+技术文章尽量提供代码、版本、来源和验证范围。本站使用 AI 协助整理与维护内容；涉及实际测试的结论会说明依据，未验证的部分会单独标明。
 
-A place to include any other types of information that you'd like to include about yourself.
+目前正在整理历史测试内容并建设新的文章，原有文章链接继续保留。
 
-### Contact me
+## 联系与纠错
 
-[u0axuan@gmail.com](mailto:u0axuan@gmail.com)
+文章存在错误、链接失效或涉及版权问题，可联系 [u0axuan@gmail.com](mailto:u0axuan@gmail.com)。请附上页面地址和具体问题。
+
+## 广告与商业合作
+
+本站尚未接入站长的广告平台代码。后续如有广告、赞助或推广链接，会明确标注相关性质。
+
+[隐私说明]({{ '/privacy/' | relative_url }})
