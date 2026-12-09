@@ -44,6 +44,49 @@ jobs:
             echo "::error::Retired analytics script is still enabled"
             exit 1
           fi
+
+      - name: Validate discovery pages and structured data
+        run: |
+          python3 - <<'PY'
+          import json
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Metadata(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.blocks = []
+                  self.current = None
+                  self.canonical = []
+                  self.adsense = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "link" and attrs.get("rel") == "canonical":
+                      self.canonical.append(attrs.get("href"))
+                  if tag == "script" and attrs.get("type") == "application/ld+json":
+                      self.current = []
+                  if tag == "script" and "ca-pub-5548796852964744" in attrs.get("src", ""):
+                      self.adsense.append(attrs["src"])
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current is not None:
+                      self.blocks.append(json.loads("".join(self.current)))
+                      self.current = None
+
+          paths = ["index.html", "articles/index.html", "jekyll-4-github-pages-upgrade/index.html"]
+          for path in paths:
+              parser = Metadata()
+              parser.feed((Path("_site") / path).read_text())
+              assert len(parser.canonical) == 1, path
+              assert len(parser.adsense) == 1, path
+              assert len(parser.blocks) == 1, path
+              assert parser.blocks[0]["@type"] in ("WebPage", "BlogPosting"), path
+          assert "articles/" in Path("_site/sitemap.xml").read_text()
+          assert not Path("_site/_editorial").exists()
+          print("Discovery, structured data and preserved AdSense checks passed")
+          PY
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

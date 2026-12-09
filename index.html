@@ -1,18 +1,35 @@
 ---
 layout: default
+title: 技术实践与网站维护
+description: "Axuan 的技术笔记：分享 Jekyll、GitHub Pages 和个人网站维护中的可复现方法，注明来源、版本和验证边界。"
 ---
+
+<section aria-labelledby="welcome-title">
+  <h1 id="welcome-title">把问题弄清楚，把方法留下来</h1>
+  <p>记录技术实践与个人网站维护中的知识和经验。文章尽量提供步骤、来源和验证范围，方便你判断方法是否适合自己的项目。</p>
+  <p><a href="{{ '/articles/' | relative_url }}">浏览文章目录</a> · <a href="{{ '/feed.xml' | relative_url }}">订阅更新（RSS / Atom）</a></p>
+</section>
 
 <div class="posts">
   {% for post in site.posts %}
+    {% unless post.legacy %}
     <article class="post">
-
-      <h1><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h1>
-
-      <div class="entry">
-        {{ post.excerpt }}
-      </div>
-
-      <a href="{{ site.baseurl }}{{ post.url }}" class="read-more">Read More</a>
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+      <p class="date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></p>
+      <div class="entry">{{ post.excerpt }}</div>
+      <a href="{{ post.url | relative_url }}" class="read-more">阅读全文</a>
     </article>
+    {% endunless %}
   {% endfor %}
 </div>
+
+<details>
+  <summary>历史测试文章</summary>
+  <ul>
+    {% for post in site.posts %}
+      {% if post.legacy %}
+      <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</details>

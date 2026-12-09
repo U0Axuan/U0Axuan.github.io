@@ -4,9 +4,10 @@
 
 # Name of your site (displayed in the header)
 name: Axuan
+title: Axuan 的技术笔记
 
 # Short bio or description (displayed in the header)
-description: 网癌晚期 无药可医
+description: 分享可复现的技术实践、个人网站维护与开源工具使用经验。
 
 # URL of your avatar or profile pic (you could use your GitHub profile pic)
 avatar: https://raw.githubusercontent.com/barryclark/jekyll-now/master/images/jekyll-logo.png
