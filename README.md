@@ -1,3 +1,14 @@
+# Axuan 的技术笔记
+
+分享可复现的技术实践、个人网站维护与开源工具使用经验。
+
+- [访问博客](https://u0axuan.github.io/)
+- [浏览文章目录](https://u0axuan.github.io/articles/)
+- [订阅 RSS / Atom](https://u0axuan.github.io/feed.xml)
+- [首篇实践：把旧 Jekyll 博客升级到 4.4.1](https://u0axuan.github.io/jekyll-4-github-pages-upgrade/)
+
+---
+
 # Axuan 的博客：Jekyll 4.4.1
 
 使用 Ruby 3.3 和 Jekyll 4.4.1 构建，保留现有 Jekyll Now 布局、样式及文章链接。

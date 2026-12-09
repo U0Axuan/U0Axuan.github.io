@@ -10,8 +10,15 @@ layout: default
   </div>
 
   <div class="date">
-    Written on {{ page.date | date: "%B %e, %Y" }}
+    发布于 <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
   </div>
+
+  {% unless page.legacy %}
+  <aside aria-label="继续阅读">
+    <h2>继续阅读与订阅</h2>
+    <p>在<a href="{{ '/articles/' | relative_url }}">文章目录</a>查找其他知识分享，或<a href="{{ '/feed.xml' | relative_url }}">订阅 RSS / Atom</a>接收更新。发现错误可通过<a href="{{ '/about/' | relative_url }}">关于与联系</a>反馈。</p>
+  </aside>
+  {% endunless %}
 
   {% include disqus.html %}
 </article>

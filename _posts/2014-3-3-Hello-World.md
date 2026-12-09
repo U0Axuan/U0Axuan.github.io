@@ -1,5 +1,6 @@
 ---
 layout: post
+legacy: true
 title: You're up and running!
 ---
 

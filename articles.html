@@ -1,0 +1,24 @@
+---
+layout: page
+title: 文章目录
+description: "按主题查找技术实践文章，包含博客维护、Jekyll 与 GitHub Pages。通过 RSS / Atom 订阅后续更新。"
+permalink: /articles/
+---
+
+<p>这里收录本站的正式知识分享文章。内容持续积累，每篇标注适用版本、来源或验证范围。</p>
+{% assign current_posts = site.posts | where_exp: "post", "post.legacy != true" %}
+{% assign grouped_posts = current_posts | group_by_exp: "post", "post.categories.first | default: '技术实践'" %}
+{% for group in grouped_posts %}
+<h2>{{ group.name | escape }}</h2>
+<ul>
+  {% for post in group.items %}
+  <li>
+    <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+    <time datetime="{{ post.date | date_to_xmlschema }}">（{{ post.date | date: "%Y-%m-%d" }}）</time>
+    {% if post.description %}<p>{{ post.description | escape }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+<h2>订阅与反馈</h2>
+<p>将 <a href="{{ '/feed.xml' | relative_url }}">{{ '/feed.xml' | absolute_url }}</a> 添加到支持 RSS / Atom 的阅读器中，即可接收后续文章。欢迎通过<a href="{{ '/about/' | relative_url }}">关于与联系</a>反馈错误或建议选题。</p>
