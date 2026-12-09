@@ -86,6 +86,28 @@ jobs:
           assert "articles/" in Path("_site/sitemap.xml").read_text()
           assert not Path("_site/_editorial").exists()
           print("Discovery, structured data and preserved AdSense checks passed")
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlsplit
+
+          def valid_site_url(value):
+              parsed = urlsplit(value)
+              assert parsed.scheme == "https" and parsed.netloc == "u0axuan.github.io", value
+              assert "//" not in parsed.path, value
+
+          sitemap = ET.parse("_site/sitemap.xml")
+          ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          locations = sitemap.findall("s:url/s:loc", ns)
+          assert locations, "Sitemap has no URLs"
+          for location in locations:
+              valid_site_url(location.text)
+          assert "Sitemap: https://u0axuan.github.io/sitemap.xml" in Path("_site/robots.txt").read_text()
+          feed = ET.parse("_site/feed.xml")
+          for link in feed.findall(".//{http://www.w3.org/2005/Atom}link"):
+              href = link.get("href", "")
+              if "u0axuan.github.io" in href:
+                  valid_site_url(href)
+          print("Sitemap, robots and feed URLs are normalized")
+
           PY
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
