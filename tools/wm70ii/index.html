@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://u0axuan.github.io/tools/wm70ii/"><meta name="description" content="WM70II 鼠标网页控制工具与使用说明。"><title>力拓 WM70II 灯光控制</title>
+<style>html{color-scheme:light}body{max-width:34rem;margin:10vh auto;padding:1.4rem;font:17px/1.65 system-ui;color:#192d38;background:#f5f8f7}button{font:inherit;padding:.55rem 1rem;border:0;border-radius:.55rem;background:#146854;color:white;margin:.3rem .3rem .3rem 0;cursor:pointer}button:disabled{opacity:.45}output{display:block;margin:1rem 0;padding:1rem;background:white;border-radius:.65rem}</style></head><body>
+<h1>WM70II 鼠标设置</h1><p><a href="/mouse-web-controls/">← 使用说明与支持范围</a></p><p><strong>适用范围：</strong>仅尝试连接 USB 标识为 18F8:0F99、具有匹配 Feature Report 的鼠标。需要支持 WebHID 的桌面浏览器及 HTTPS。发送成功仅表示指令已提交，实际效果、断电保存与硬件兼容性仍需自行核实。</p>
+<button id="connect">连接鼠标</button>
+<fieldset disabled id="controls"><legend>DPI 与灯效</legend><p><button id="last">切到原厂第四档（熄灯候选）</button></p><label><input id="autoLast" type="checkbox">已确认此档合适，重连时自动应用</label><p>自动应用需要保持本页打开。关闭本页后，重新打开并授权也可恢复。</p>
+<label>DPI 档位 <select id="slot"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>灵敏度编码 <select id="sens"><option>1</option><option>2</option><option>3</option><option>4</option><option>0</option></select></label>
+<label>灯效 <select id="effect"><option value="3">关闭</option><option value="2">常亮</option><option value="1">快呼吸</option><option value="0">慢呼吸</option></select></label>
+<button id="lighting">应用 DPI 与灯效</button></fieldset>
+<fieldset disabled id="wheelBox"><legend>滚轮功能</legend><select aria-label="滚轮功能" id="wheel"><option value="0">滚动</option><option value="1">音量</option></select><button id="roll">应用滚轮</button></fieldset>
+<fieldset disabled id="keyBox"><legend>单键映射</legend><label>实体键 <select id="key"></select></label><label>功能 <select id="action"></select></label><button id="remap">应用此键</button></fieldset>
+<fieldset disabled id="fireBox"><legend>连发间隔</legend><label>毫秒 <input id="interval" type="number" min="8" max="248" step="8" value="48"></label><button id="fire">应用间隔</button></fieldset>
+<style>fieldset{margin:1rem 0;border:1px solid #acc5bc;border-radius:.65rem}label{display:inline-block;margin:.4rem}select,input{font:inherit;max-width:12rem}</style>
+<output id="status" aria-live="polite">等待连接 · 18F8 / 0F99</output>
+<details open><summary>连接记录</summary><pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><p>关灯后关闭本页，再拔插鼠标，查看它是否记住设置。</p>
+<script>
+const connect=document.querySelector('#connect'),statusBox=document.querySelector('#status');
+let device=null,length=0;
+const logLine=text=>document.querySelector('#log').textContent+=text+'\n';
+function ready(value){for(const id of ['controls','wheelBox','keyBox','fireBox'])document.getElementById(id).disabled=!value}
+function reports(collection){return [...collection.featureReports||[],...(collection.children||[]).flatMap(reports)]}
+connect.onclick=async()=>{
+ ready(false); connect.disabled=true;
+ try{
+ if(device?.opened) await device.close();
+ device=null;
+ const candidates=await navigator.hid.requestDevice({filters:[{vendorId:0x18f8,productId:0x0f99}]});
+ for(const candidate of candidates){
+ for(const c of candidate.collections)logLine('接口 '+c.usagePage.toString(16)+':'+c.usage+'，Feature ID '+reports(c).map(r=>r.reportId).join(','));
+ const target=candidate.collections.find(c=>c.usagePage===0xff01 && c.usage===1);
+ const report=target && reports(target).find(r=>r.reportId===7);
+ if(!report)continue;
+ const bits=report.items.reduce((sum,item)=>sum+item.reportSize*item.reportCount,0);
+ if(bits<24||bits>512||bits%8)continue;
+ await candidate.open();device=candidate;length=bits/8;break;
+ }
+ if(!device)throw Error(candidates.length?'浏览器未提供所需的灯光接口（Feature Report 7）。':'未选择设备。');
+ ready(true);statusBox.textContent='鼠标已连接。';if(autoLast.checked)await lastSlot();
+ }catch(e){statusBox.textContent=e.message}finally{connect.disabled=false}
+};
+const el=id=>document.getElementById(id);
+const number=id=>Number(el(id).value);
+const keys=[[1,'左键'],[2,'中键'],[3,'右键'],[5,'侧键 1'],[4,'侧键 2'],[6,'顶部键']];
+const actions=[[1,'左键'],[2,'中键'],[3,'右键'],[4,'后退'],[5,'前进'],[8,'禁用'],[9,'连发'],[13,'音量加'],[14,'音量减'],[15,'播放 / 暂停'],[16,'下一曲'],[17,'上一曲']];
+for(const [id,entries] of [['key',keys],['action',actions]]){
+ for(const [value,label] of entries)el(id).add(new Option(label,value));
+}
+el('key').value='5';el('action').value='4';
+async function apply(label,bytes){
+ ready(false);connect.disabled=true;
+ try{
+   const selected=device;
+   for(const fields of [[32],bytes]){
+     const payload=new Uint8Array(length);
+     payload.set(fields);
+     await selected.sendFeatureReport(7,payload);
+     logLine('07 '+Array.from(payload,b=>b.toString(16).padStart(2,'0')).join(' '));
+     if(fields!==bytes)await new Promise(r=>setTimeout(r,10));
+   }
+   statusBox.textContent=label+'指令已发送，请观察实际反应。';
+ }catch(e){logLine(e.message);statusBox.textContent='写入失败：'+e.message}
+ finally{ready(Boolean(device?.opened));connect.disabled=false}
+}
+const autoLast=el('autoLast');
+try{autoLast.checked=localStorage.getItem('wm70ii-last-slot')==='yes'}catch{}
+autoLast.onchange=()=>{try{localStorage.setItem('wm70ii-last-slot',autoLast.checked?'yes':'no')}catch{}};
+async function lastSlot(){
+ el('slot').value='4';el('sens').value='0';el('effect').value='3';
+ await apply('原厂第四档',[9,3,0x83]);
+}
+el('last').onclick=lastSlot;
+async function restore(candidate){
+ if(!autoLast.checked||device||connect.disabled||candidate.vendorId!==0x18f8||candidate.productId!==0x0f99)return;
+ const target=candidate.collections.find(c=>c.usagePage===0xff01&&c.usage===1);
+ const report=target&&reports(target).find(r=>r.reportId===7);
+ if(!report||report.items.reduce((n,i)=>n+i.reportCount*i.reportSize,0)!==56)return;
+ connect.disabled=true;
+ try{await candidate.open();device=candidate;length=7;await lastSlot()}
+ catch(e){logLine(e.message);statusBox.textContent='自动连接失败，请点连接鼠标。'}
+ finally{connect.disabled=false;ready(Boolean(device?.opened))}
+}
+if(navigator.hid){
+ navigator.hid.addEventListener('connect',event=>restore(event.device));
+ if(autoLast.checked)navigator.hid.getDevices().then(async devices=>{for(const candidate of devices)await restore(candidate)}).catch(e=>logLine(e.message));
+}
+el('lighting').onclick=()=>apply('DPI 与灯效',[9,number('slot')-1,((8+number('sens'))<<4)+number('effect')]);
+el('roll').onclick=()=>apply('滚轮',[17,number('wheel'),0]);
+el('remap').onclick=()=>{if(number('key')===1 && number('action')!==1){statusBox.textContent='保留左键点击，以便继续操作页面。';return}return apply('按键',[16,number('key'),number('action')])};
+el('fire').onclick=()=>{if(el('interval').reportValidity() && number('interval')>=8)return apply('连发间隔',[18,Math.floor(number('interval')/8),0])};
+if(!navigator.hid){connect.disabled=true;statusBox.textContent='当前浏览器没有 WebHID。请使用支持 WebHID 的桌面版 Chrome 或 Edge，并通过 HTTPS 打开此页。'}
+else navigator.hid.addEventListener('disconnect',e=>{if(e.device===device){device=null;ready(false);statusBox.textContent='鼠标已断开。'}});
+</script></body></html>
