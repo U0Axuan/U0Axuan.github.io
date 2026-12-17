@@ -1,13 +1,22 @@
 ---
 layout: default
-title: 技术实践与网站维护
-description: "Axuan 的技术笔记：分享 Jekyll、GitHub Pages 和个人网站维护中的可复现方法，注明来源、版本和验证边界。"
+title: GitHub Pages、Android 开源应用与网页工具
+description: "Axuan 的技术笔记：Jekyll 与 GitHub Pages 搭建维护、Android 开源应用目录，以及 FB35CS、WM70II 网页鼠标工具和使用指南。"
 ---
 
 <section aria-labelledby="welcome-title">
-  <h1 id="welcome-title">把问题弄清楚，把方法留下来</h1>
+  <h1 id="welcome-title">GitHub Pages、Android 开源应用与网页工具</h1>
   <p>记录技术实践与个人网站维护中的知识和经验。文章尽量提供步骤、来源和验证范围，方便你判断方法是否适合自己的项目。</p>
   <p><a href="{{ '/articles/' | relative_url }}">浏览文章目录</a> · <a href="{{ '/feed.xml' | relative_url }}">订阅更新（RSS / Atom）</a></p>
+</section>
+
+<section aria-labelledby="featured-title">
+  <h2 id="featured-title">上手指南与在线工具</h2>
+  <ul>
+    <li><a href="{{ '/jekyll-4-github-pages-upgrade/' | relative_url }}">用 Jekyll 4 构建和部署 GitHub Pages</a>：查看升级、构建与部署步骤。</li>
+    <li><a href="{{ '/android-china-setup/' | relative_url }}">Android China Setup 开源应用目录</a>：查找应用、阅读说明和下载 APK。</li>
+    <li><a href="{{ '/mouse-web-controls/' | relative_url }}">FB35CS 与 WM70II 网页鼠标工具使用指南</a>：区分网页内按键映射与 WebHID 设备设置。</li>
+  </ul>
 </section>
 
 <div class="posts">
@@ -17,7 +26,7 @@ description: "Axuan 的技术笔记：分享 Jekyll、GitHub Pages 和个人网�
       <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
       <p class="date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></p>
       <div class="entry">{{ post.excerpt }}</div>
-      <a href="{{ post.url | relative_url }}" class="read-more">阅读全文</a>
+      <a href="{{ post.url | relative_url }}" class="read-more">阅读全文：{{ post.title | escape }}</a>
     </article>
     {% endunless %}
   {% endfor %}
