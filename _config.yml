@@ -38,7 +38,7 @@ footer-links:
 disqus: axuan
 
 # Public site token from the Cloudflare Web Analytics installation snippet. Leave blank to disable.
-cloudflare_web_analytics_token:
+cloudflare_web_analytics_token: "5f076d7b9932430c97c0cdea05cb0aae"
 
 # Your website URL (e.g. http://barryclark.github.io or http://www.barryclark.co)
 # Used for Sitemap.xml and your RSS feed

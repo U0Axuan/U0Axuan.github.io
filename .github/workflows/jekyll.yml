@@ -221,10 +221,12 @@ jobs:
           grep -q '只有点击「加载评论' _site/privacy/index.html
           printf 'cloudflare_web_analytics_token: "%s"\n' 'fixture-not-deployed' > /tmp/blog-analytics-test.yml
           bundle exec jekyll build --config _config.yml,/tmp/blog-analytics-test.yml --destination /tmp/blog-analytics-test
+          export BLOG_ANALYTICS_TOKEN="$(ruby -ryaml -e 'print YAML.load_file("_config.yml")["cloudflare_web_analytics_token"]')"
           python3 - <<'PY'
           from pathlib import Path
           from html.parser import HTMLParser
           import json
+          import os
 
           class Beacons(HTMLParser):
               tokens = None
@@ -234,7 +236,19 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   if tag == "script" and attrs.get("src") == "https://static.cloudflareinsights.com/beacon.min.js":
+                      assert attrs.get("type") == "module"
                       self.tokens.append(json.loads(attrs["data-cf-beacon"])["token"])
+
+          production = Path("_site")
+          token = os.environ["BLOG_ANALYTICS_TOKEN"]
+          for name in ["index.html", "acs-pick-localsend/index.html"]:
+              parser = Beacons()
+              parser.feed((production / name).read_text())
+              assert parser.tokens == ([token] if token else []), name
+          if token:
+              assert "Cloudflare Web Analytics" in (production / "privacy/index.html").read_text()
+          for name in ["fb35cs", "wm70ii"]:
+              assert "data-cf-beacon" not in (production / "tools" / name / "index.html").read_text()
 
           root = Path("/tmp/blog-analytics-test")
           parser = Beacons()

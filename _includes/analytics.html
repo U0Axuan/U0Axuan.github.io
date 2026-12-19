@@ -1,5 +1,5 @@
 {% assign web_analytics_token = site.cloudflare_web_analytics_token | default: '' | strip %}
 {% if web_analytics_token != '' %}
   {% capture web_analytics_beacon %}{"token":{{ web_analytics_token | jsonify }}}{% endcapture %}
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{{ web_analytics_beacon | escape }}"></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{{ web_analytics_beacon | escape }}"></script>
 {% endif %}
