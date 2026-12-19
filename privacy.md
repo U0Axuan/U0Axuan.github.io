@@ -4,7 +4,7 @@ title: 隐私说明
 permalink: /privacy/
 ---
 
-更新日期：2026 年 12 月 12 日。
+更新日期：2026 年 12 月 19 日。
 
 本说明描述当前博客配置；接入统计或广告服务时，会随实际使用情况更新。
 
@@ -14,7 +14,7 @@ permalink: /privacy/
 
 ## 第三方资源与评论
 
-页面可能从第三方服务器加载头像或文章图片。文章模板目前配置了 Disqus 评论脚本，打开文章时可能向 Disqus 发送请求；评论能否显示取决于该服务配置和可用性。第三方服务可能按其政策使用 Cookie 或其他标识，详见 [Disqus 隐私政策](https://disqus.com/privacy-policy/)。
+页面可能从第三方服务器加载头像或文章图片。文章不会自动加载 Disqus；只有点击「加载评论（Disqus）」后，浏览器才会向 Disqus 发送请求。评论能否显示取决于服务配置和可用性。第三方服务可能按其政策使用 Cookie 或其他标识，详见 [Disqus 隐私政策](https://disqus.com/privacy-policy/)。
 
 ## 鼠标控制工具
 
@@ -22,7 +22,12 @@ permalink: /privacy/
 
 ## 统计与广告
 
-旧 Universal Analytics 配置已停用，目前未新增 GA4。
+{% assign web_analytics_token = site.cloudflare_web_analytics_token | default: '' | strip %}
+{% if web_analytics_token != '' %}
+本站使用 [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/data-metrics/) 统计页面浏览量、访问来源和加载性能，用于了解哪些页面有人阅读并改进网站。启用统计的页面会向 Cloudflare 发送统计请求。Web Analytics 不以 Cookie 或浏览器指纹识别访客；浏览器拦截等原因可能使统计少于实际访问。详见 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
+{% else %}
+目前未启用网站访问统计服务。
+{% endif %}
 
 本站已加入 Google AdSense 代码，用于站点验证及后续广告服务。加载页面时，浏览器可能向 Google 广告服务发送请求；是否展示广告取决于平台审核和账户设置。
 
