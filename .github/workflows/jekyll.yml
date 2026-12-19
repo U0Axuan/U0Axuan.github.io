@@ -149,6 +149,18 @@ jobs:
           atom = "{http://www.w3.org/2005/Atom}"
           assert expected in {link.get("href") for link in feed.findall(f"{atom}entry/{atom}link")}
           print("Indexing guide, canonical, feed, sitemap and entry links checked")
+          pick = "/acs-pick-localsend/"
+          pick_url = "https://u0axuan.github.io" + pick
+          parser = Metadata()
+          parser.feed(Path("_site/acs-pick-localsend/index.html").read_text())
+          assert parser.canonical == [pick_url]
+          assert parser.h1_count == 1 and len(parser.descriptions) == 1 and parser.descriptions[0]
+          assert "https://github.com/U0Axuan/android-china-setup/releases/latest" in parser.links
+          assert pick_url in {location.text for location in locations}
+          for path in ["articles/index.html", "android-china-setup/index.html"]:
+              parser = Metadata()
+              parser.feed((Path("_site") / path).read_text())
+              assert pick in parser.links, path
 
           PY
       - name: Upload Pages artifact

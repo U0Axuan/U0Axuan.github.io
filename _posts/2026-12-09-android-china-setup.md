@@ -75,6 +75,19 @@ tags: [Android, 开源应用, 应用目录]
 
 使用者仍应查看具体条目的来源、维护状态与权限说明；维护者也需要持续更新证据。这是应用目录需要长期做的工作，不能靠一张初始清单永久解决。
 
+## ACS 应用推荐
+
+每周选一款目录中已经上架的应用，说明它适合谁、怎么用，以及如何从 ACS 下载。
+
+{% assign acs_picks = site.categories["ACS 应用推荐"] %}
+<ul>
+{% for pick in acs_picks limit:5 %}
+  <li><a href="{{ pick.url | relative_url }}">{{ pick.title | escape }}</a></li>
+{% endfor %}
+</ul>
+
+更多推荐见[文章目录]({{ '/articles/' | relative_url }})。
+
 ## 相关入口与反馈
 
 - [最新正式版](https://github.com/U0Axuan/android-china-setup/releases/latest)
