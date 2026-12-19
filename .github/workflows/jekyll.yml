@@ -170,7 +170,7 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('_site/acs-pick-localsend/index.html', 'utf8');
-          assert.match(html, /<button[^>]+id="disqus-load"[^>]+hidden/);
+          assert.match(html, /<button[^>]+id="disqus-load"[^>]+data-shortname="axuan"[^>]+hidden/);
           const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
             .map(match => match[1]).find(script => script.includes('function loadComments()'));
           assert.ok(source);
@@ -180,7 +180,7 @@ jobs:
             hidden: true, disabled: false,
             addEventListener: (_, handler) => { click = handler; },
             removeEventListener: () => { click = null; },
-            getAttribute: () => 'ax',
+            getAttribute: () => html.match(/data-shortname="([^"]+)"/)[1],
           };
           const thread = { hidden: true };
           const status = { textContent: '' };
@@ -197,7 +197,7 @@ jobs:
           click();
           click();
           assert.equal(requests.length, 1);
-          assert.equal(requests[0].src, 'https://ax.disqus.com/embed.js');
+          assert.equal(requests[0].src, 'https://axuan.disqus.com/embed.js');
           requests[0].onerror();
           assert.equal(thread.hidden, true);
           assert.match(status.textContent, /暂时无法连接/);
