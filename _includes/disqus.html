@@ -1,17 +1,43 @@
-{% if site.disqus %}
-<div class="comments">
-	<div id="disqus_thread"></div>
-	<script type="text/javascript">
+{% if site.disqus and site.disqus != "" %}
+<section class="comments" aria-label="文章评论">
+  <button type="button" id="disqus-load" data-shortname="{{ site.disqus | escape }}" aria-controls="disqus_thread" hidden>加载评论（Disqus）</button>
+  <p id="disqus-status" role="status"></p>
+  <div id="disqus_thread" hidden></div>
+  <script>
+    (function () {
+      var button = document.getElementById('disqus-load');
+      var thread = document.getElementById('disqus_thread');
+      var status = document.getElementById('disqus-status');
 
-	    var disqus_shortname = '{{ site.disqus }}';
+      function loadComments() {
+        if (button.disabled) return;
+        button.disabled = true;
+        thread.hidden = false;
+        status.textContent = '正在加载评论…';
 
-	    (function() {
-	        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-	    })();
+        var shortname = button.getAttribute('data-shortname');
+        window.disqus_shortname = shortname;
+        var script = document.createElement('script');
+        script.async = true;
+        script.onload = function () {
+          status.textContent = '';
+          button.disabled = false;
+          button.hidden = true;
+          button.removeEventListener('click', loadComments);
+        };
+        script.onerror = function () {
+          script.remove();
+          thread.hidden = true;
+          status.textContent = '评论暂时无法连接。可以重试，或通过「关于与联系」反馈。';
+          button.disabled = false;
+        };
+        script.src = 'https://' + shortname + '.disqus.com/embed.js';
+        document.head.appendChild(script);
+      }
+      button.addEventListener('click', loadComments);
 
-	</script>
-	<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-</div>
+      button.hidden = false;
+    })();
+  </script>
+</section>
 {% endif %}
