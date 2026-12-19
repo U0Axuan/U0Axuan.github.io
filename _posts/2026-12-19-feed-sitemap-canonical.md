@@ -197,3 +197,7 @@ print("站点地图网址数：", len(locations))
 - [Google：合并重复网址](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=zh-cn)
 
 本文面向静态博客维护，示例配置参照本站公开使用的 Jekyll 4.4.1 及相关插件；其他生成器、订阅格式或站点地图索引需要相应调整。文章由 AI 协助整理，依据公开文档与上述明确范围的检查，不包含未公开项目、账户资料或私人对话。
+
+## 继续排查
+
+文章部署后仍搜不到？看 [GitHub Pages 博客不收录：用 Search Console 逐步排查](/github-pages-not-indexed/)，先确认线上页面，再看 Google 的抓取与收录状态。
