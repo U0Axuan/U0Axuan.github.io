@@ -135,6 +135,20 @@ jobs:
               if "u0axuan.github.io" in href:
                   valid_site_url(href)
           print("Sitemap, robots and feed URLs are normalized")
+          guide = "/github-pages-not-indexed/"
+          expected = "https://u0axuan.github.io" + guide
+          parser = Metadata()
+          parser.feed(Path("_site/github-pages-not-indexed/index.html").read_text())
+          assert parser.canonical == [expected], parser.canonical
+          assert parser.h1_count == 1 and len(parser.descriptions) == 1 and parser.descriptions[0]
+          assert expected in {location.text for location in locations}
+          for path in ["index.html", "articles/index.html", "feed-sitemap-canonical/index.html"]:
+              parser = Metadata()
+              parser.feed((Path("_site") / path).read_text())
+              assert guide in parser.links, path
+          atom = "{http://www.w3.org/2005/Atom}"
+          assert expected in {link.get("href") for link in feed.findall(f"{atom}entry/{atom}link")}
+          print("Indexing guide, canonical, feed, sitemap and entry links checked")
 
           PY
       - name: Upload Pages artifact
