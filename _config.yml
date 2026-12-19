@@ -37,8 +37,8 @@ footer-links:
 # You can find your shortname on the Settings page of your Disqus account
 disqus: axuan
 
-# Enter your Google Analytics web tracking code (e.g. UA-2110908-2) to activate tracking
-google_analytics: # Universal Analytics retired; GA4 has not been configured.
+# Public site token from the Cloudflare Web Analytics installation snippet. Leave blank to disable.
+cloudflare_web_analytics_token:
 
 # Your website URL (e.g. http://barryclark.github.io or http://www.barryclark.co)
 # Used for Sitemap.xml and your RSS feed
