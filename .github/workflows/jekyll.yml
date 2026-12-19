@@ -163,6 +163,51 @@ jobs:
               assert pick in parser.links, path
 
           PY
+      - name: Check optional Disqus loading
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('_site/acs-pick-localsend/index.html', 'utf8');
+          assert.match(html, /<button[^>]+id="disqus-load"[^>]+hidden/);
+          const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+            .map(match => match[1]).find(script => script.includes('function loadComments()'));
+          assert.ok(source);
+          let click;
+          const requests = [];
+          const button = {
+            hidden: true, disabled: false,
+            addEventListener: (_, handler) => { click = handler; },
+            removeEventListener: () => { click = null; },
+            getAttribute: () => 'ax',
+          };
+          const thread = { hidden: true };
+          const status = { textContent: '' };
+          vm.runInNewContext(source, {
+            window: {},
+            document: {
+              getElementById: id => ({ 'disqus-load': button, 'disqus-status': status, disqus_thread: thread })[id],
+              createElement: () => ({ remove() {} }),
+              head: { appendChild: script => requests.push(script) },
+            },
+          });
+          assert.equal(requests.length, 0);
+          assert.equal(button.hidden, false);
+          click();
+          click();
+          assert.equal(requests.length, 1);
+          assert.equal(requests[0].src, 'https://ax.disqus.com/embed.js');
+          requests[0].onerror();
+          assert.equal(thread.hidden, true);
+          assert.match(status.textContent, /暂时无法连接/);
+          click();
+          assert.equal(requests.length, 2);
+          requests[1].onload();
+          assert.equal(thread.hidden, false);
+          assert.equal(button.hidden, true);
+          assert.equal(click, null);
+          JS
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
