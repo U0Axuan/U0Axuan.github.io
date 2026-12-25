@@ -4,7 +4,7 @@ title: 隐私说明
 permalink: /privacy/
 ---
 
-更新日期：2026 年 12 月 19 日。
+更新日期：2026 年 12 月 25 日。
 
 本说明描述当前博客配置；接入统计或广告服务时，会随实际使用情况更新。
 
@@ -29,7 +29,7 @@ permalink: /privacy/
 目前未启用网站访问统计服务。
 {% endif %}
 
-本站已加入 Google AdSense 代码，用于站点验证及后续广告服务。加载页面时，浏览器可能向 Google 广告服务发送请求；是否展示广告取决于平台审核和账户设置。
+本站首页使用 AdSense 账号验证元标签；正式文章可加载 AdSense 代码。历史归档、目录、关于、隐私、错误页和独立工具、游戏运行页不接入广告代码。正式文章加载时浏览器可能向 Google 广告服务发送请求，是否展示广告取决于平台审核和账号设置。
 
 Google 及其合作伙伴可能使用 Cookie 或其他标识来投放广告、衡量效果及防范滥用。详见 [Google 如何使用来自使用其服务的网站或应用的信息](https://policies.google.com/technologies/partner-sites)和 [Google 广告技术说明](https://policies.google.com/technologies/ads)。你可以通过 [Google 我的广告中心](https://myadcenter.google.com/)管理 Google 广告个性化偏好，也可以在浏览器中管理 Cookie；这些设置的作用范围由相应服务决定。
 

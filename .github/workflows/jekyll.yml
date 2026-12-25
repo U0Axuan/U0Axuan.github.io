@@ -95,7 +95,7 @@ jobs:
               parser = Metadata()
               parser.feed((Path("_site") / path).read_text())
               assert len(parser.canonical) == 1, path
-              assert len(parser.adsense) == 1, path
+              assert len(parser.adsense) == (1 if path == "jekyll-4-github-pages-upgrade/index.html" else 0), path
               assert len(parser.blocks) == 1, path
               assert parser.blocks[0]["@type"] in ("WebPage", "BlogPosting"), path
           for path in [
@@ -113,7 +113,26 @@ jobs:
                       assert target in parser.links and (Path("_site") / target.strip("/") / "index.html").is_file(), target
           assert "articles/" in Path("_site/sitemap.xml").read_text()
           assert not Path("_site/_editorial").exists()
-          print("Discovery, structured data and preserved AdSense checks passed")
+          home = Path("_site/index.html").read_text()
+          assert '<meta name="google-adsense-account" content="ca-pub-5548796852964744">' in home
+          for path in ["index.html", "articles/index.html", "about/index.html", "privacy/index.html",
+                       "404.html", "Hello-World/index.html", "1st-post/index.html",
+                       "tools/fb35cs/index.html", "tools/wm70ii/index.html",
+                       "play/prism-workshop/index.html", "play/tideglass/index.html"]:
+              html = (Path("_site") / path).read_text()
+              assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in html, path
+          for path in ["404.html", "Hello-World/index.html", "1st-post/index.html"]:
+              html = (Path("_site") / path).read_text()
+              assert '<meta name="robots" content="noindex, follow">' in html, path
+          assert "bobophp" in Path("_site/1st-post/index.html").read_text()
+          assert "google.com, pub-5548796852964744, DIRECT, f08c47fec0942fa0" == Path("_site/ads.txt").read_text().strip()
+          for path in ["prism-workshop/index.html", "tideglass/index.html", "acs-catalog-vs-apk-release/index.html"]:
+              html = (Path("_site") / path).read_text()
+              assert "源码" in html or "公开变更" in html, path
+              parser = Metadata()
+              parser.feed(html)
+              assert len(parser.adsense) == 1 and parser.h1_count == 1, path
+          print("Discovery, structured data and AdSense scope checks passed")
           import xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
 
@@ -126,10 +145,13 @@ jobs:
           ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
           locations = sitemap.findall("s:url/s:loc", ns)
           assert locations, "Sitemap has no URLs"
+          retired = {"https://u0axuan.github.io/Hello-World/", "https://u0axuan.github.io/1st-post/", "https://u0axuan.github.io/404.html"}
+          assert retired.isdisjoint({loc.text for loc in locations}), "Archive or error page in sitemap"
           for location in locations:
               valid_site_url(location.text)
           assert "Sitemap: https://u0axuan.github.io/sitemap.xml" in Path("_site/robots.txt").read_text()
           feed = ET.parse("_site/feed.xml")
+          assert retired.isdisjoint({link.get("href") for link in feed.findall(".//{http://www.w3.org/2005/Atom}entry/{http://www.w3.org/2005/Atom}link")}), "Archive in feed"
           for link in feed.findall(".//{http://www.w3.org/2005/Atom}link"):
               href = link.get("href", "")
               if "u0axuan.github.io" in href:

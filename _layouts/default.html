@@ -5,7 +5,12 @@
 
     {% include meta.html %}
 
+    {% if page.url == '/' %}
+    <meta name="google-adsense-account" content="ca-pub-5548796852964744">
+    {% endif %}
+    {% if page.layout == 'post' and page.legacy != true and page.noindex != true %}
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5548796852964744" crossorigin="anonymous"></script>
+    {% endif %}
 
     <!--[if lt IE 9]>
       <script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
