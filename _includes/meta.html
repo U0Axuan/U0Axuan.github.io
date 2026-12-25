@@ -2,6 +2,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% assign page_description = page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | normalize_whitespace | truncate: 160 %}
     <meta name="description" content="{{ page_description | escape }}">
+    {% if page.noindex or page.legacy %}
+    <meta name="robots" content="noindex, follow">
+    {% endif %}
     <meta name="author" content="{{ site.name | escape }}">
     <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
     <meta property="og:title" content="{{ page.title | default: site.name | escape }}">
